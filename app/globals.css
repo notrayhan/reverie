@@ -1,0 +1,338 @@
+/* Reverie — "bedroom at dusk, 2003" theme.
+   Warm, lamp-lit, tactile. Paper, vinyl, wood, felt. Amber glow, not cold dark. */
+
+:root {
+  /* Warm low-light palette */
+  --bg: #241c22;              /* dim room */
+  --bg-2: #2b2129;            /* panel behind cards */
+  --surface: #33272f;         /* card / raised */
+  --surface-2: #3d2f38;       /* hover / inset */
+  --line: #4a3a44;            /* hairline borders */
+
+  --lamp: #e8a552;            /* primary: warm lamp glow */
+  --lamp-deep: #d38a3c;       /* pressed / hover of primary */
+  --rose: #cf8a86;            /* dusty rose accent */
+  --teal: #7fae9e;            /* muted toy teal accent */
+
+  --ink: #f2e9dd;             /* warm off-white text */
+  --ink-soft: #cbb6a8;        /* secondary, tinted from brown hue (not gray) */
+  --ink-faint: #9c8577;       /* tertiary */
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 10px 30px -12px rgba(20, 12, 16, 0.7);
+  --shadow-sm: 0 4px 14px -8px rgba(20, 12, 16, 0.65);
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  /* soft lamp glow from the upper-left, over the dim room */
+  background:
+    radial-gradient(1100px 700px at 15% -10%, rgba(232, 165, 82, 0.10), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  /* the cozy, all-lowercase voice of the whole ui */
+  text-transform: lowercase;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(2rem, 4vw, 3rem); }
+h2 { font-size: 1.4rem; }
+
+a { color: var(--lamp); text-decoration-color: color-mix(in srgb, var(--lamp) 45%, transparent); text-underline-offset: 3px; }
+a:hover { color: var(--lamp-deep); }
+
+/* Theme the browser surfaces the floor calls out */
+::selection { background: color-mix(in srgb, var(--lamp) 35%, transparent); color: var(--ink); }
+* { caret-color: var(--lamp); }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--bg-2); }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 8px;
+  border: 2px solid var(--bg-2);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--line); }
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Reusable pieces */
+.reverie-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A warm, chunky 2000s-software button */
+.reverie-btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: #2a1c12;
+  background: linear-gradient(180deg, var(--lamp), var(--lamp-deep));
+  border: 1px solid color-mix(in srgb, var(--lamp-deep) 70%, #000);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.05rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 245, 230, 0.4);
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 120ms;
+}
+.reverie-btn:hover { filter: brightness(1.05); }
+.reverie-btn:active { transform: translateY(1px); }
+.reverie-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* A quieter, "felt" secondary control */
+.reverie-btn-soft {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), background 120ms;
+}
+.reverie-btn-soft:hover { background: var(--line); }
+.reverie-btn-soft:active { transform: translateY(1px); }
+
+.reverie-input {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.95rem;
+}
+.reverie-input::placeholder { color: var(--ink-faint); }
+.reverie-input:focus { border-color: var(--lamp); outline: none; }
+
+.reverie-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ============================================================
+   THE ROOM — a spatial home screen you zoom into. Objects are
+   apps: computer = stats, turntable = now playing, shelf = search.
+   ============================================================ */
+
+.room-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 5.5rem);
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  perspective: 1200px;
+}
+
+/* The whole scene zooms together via one transform. */
+.room-scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.room-wall {
+  position: absolute;
+  inset: 0 0 22% 0;
+  background:
+    linear-gradient(180deg, #3a2c34 0%, #2f242b 100%);
+  /* faint wallpaper stripes — childhood bedroom */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(232,165,82,0.05) 0 2px, transparent 2px 42px),
+    linear-gradient(180deg, #3a2c34 0%, #2f242b 100%);
+}
+.room-floor {
+  position: absolute;
+  inset: 78% 0 0 0;
+  background: linear-gradient(180deg, #33262b, #281e23);
+  /* wood planks */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 90px),
+    linear-gradient(180deg, #3b2c2f, #2a2024);
+}
+.room-window {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  width: 190px;
+  height: 150px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f0b072 0%, #cf8a86 55%, #7fae9e 100%);
+  box-shadow: 0 0 60px 12px rgba(232,165,82,0.25), var(--shadow);
+  border: 6px solid #241a1f;
+  opacity: 0.85;
+}
+.room-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 48%, #241a1f 48% 52%, transparent 52%),
+    linear-gradient(180deg, transparent 48%, #241a1f 48% 52%, transparent 52%);
+}
+
+/* Clickable objects */
+.room-object {
+  position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: filter 200ms, transform 200ms;
+}
+.room-object:not(:disabled):hover { filter: brightness(1.12) drop-shadow(0 0 18px rgba(232,165,82,0.4)); }
+.room-object:disabled { cursor: default; }
+
+.room-object--computer { right: 6%; top: 38%; width: 320px; }
+.room-object--turntable { left: 10%; top: 46%; width: 240px; }
+.room-object--shelf { left: 38%; top: 12%; width: 260px; }
+
+/* ---- object panels: render in place on the object, inside the zoomed scene.
+   They are sized small because the scene is scaled ~2.2x when open, so a
+   compact panel reads at a comfortable size once zoomed. ---- */
+.obj-panel {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: default;
+  font-size: 0.62rem;
+  animation: panel-in 400ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.obj-panel h2 { font-size: 0.95rem; margin-bottom: 6px; }
+.obj-panel--wide { width: 260px; }
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ---- turntable ---- */
+.vinyl {
+  width: 150px; height: 150px; border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #17100f 0 3px, #241a1f 3px 6px);
+  box-shadow: inset 0 0 0 10px #120c0f, var(--shadow);
+  position: relative; margin: 0 auto;
+}
+.vinyl-label {
+  position: absolute; inset: 54px; border-radius: 50%;
+  background: radial-gradient(circle, var(--rose), var(--lamp));
+}
+.np-title { font-family: var(--font-display); font-size: 1.15rem; }
+.np-artist { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 12px; }
+.np-controls { display: flex; gap: 8px; align-items: center; }
+.np-queue-soon { color: var(--ink-faint); font-size: 0.8rem; margin: 12px 0 0; }
+
+/* ---- shelf ---- */
+.shelf-spines { display: flex; gap: 5px; justify-content: center; height: 120px; align-items: flex-end; }
+.shelf-spines span {
+  width: 22px; border-radius: 3px 3px 0 0;
+  box-shadow: var(--shadow-sm);
+}
+.shelf-spines span:nth-child(1) { height: 108px; background: var(--rose); }
+.shelf-spines span:nth-child(2) { height: 96px; background: var(--teal); }
+.shelf-spines span:nth-child(3) { height: 116px; background: var(--lamp); }
+.shelf-spines span:nth-child(4) { height: 88px; background: #b98a6a; }
+.shelf-spines span:nth-child(5) { height: 104px; background: var(--rose); }
+.shelf-search { display: flex; gap: 8px; margin-bottom: 12px; }
+.shelf-results { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; }
+.shelf-result {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; color: var(--ink); border: none;
+  border-radius: var(--radius-sm); padding: 6px 8px; cursor: pointer; text-align: left;
+  font-family: var(--font-body);
+}
+.shelf-result:hover { background: var(--surface-2); }
+.shelf-result img { border-radius: 5px; box-shadow: var(--shadow-sm); }
+
+/* ---- computer / CRT ---- */
+.crt { width: 100%; }
+.crt-screen {
+  background: #14100f;
+  border: 10px solid #d9c3a8;
+  border-radius: 12px;
+  aspect-ratio: 4 / 3;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.7), var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+/* scanlines */
+.crt-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 4px);
+}
+.crt-idle { color: var(--teal); font-family: var(--font-body); font-weight: 700; letter-spacing: 0.1em; }
+.crt-base { width: 40%; height: 22px; margin: 0 auto; background: #c7b096; border-radius: 0 0 8px 8px; }
+/* .crt-content font-size is the MASTER DIAL for the whole screen: every child
+   below is sized in `em` (relative to this), so changing this one value scales
+   all the stats proportionally. */
+.crt-content { padding: 10px 12px; width: 100%; height: 100%; overflow-y: auto; color: var(--teal); font-size: 0.5rem; }
+.crt-content h2 { color: var(--lamp); font-size: 1.7em; margin: 0 0 0.5em; }
+.crt-content h3 { font-size: 1.24em; color: var(--ink); margin: 0 0 0.4em; letter-spacing: 0.02em; }
+.crt-metric { margin: 0.3em 0 0.9em; color: var(--ink-soft); font-size: 1.1em; }
+.crt-num { font-family: var(--font-display); font-size: 2.8em; color: var(--lamp); }
+.crt-cols { display: flex; gap: 14px; margin-top: 1em; }
+.crt-cols section { flex: 1; min-width: 0; }
+.crt-cols ol { list-style: none; padding: 0; margin: 0; font-size: 1.04em; }
+.crt-cols li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(127,174,158,0.2); }
+.crt-cols li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- room chrome ---- */
+.room-back {
+  position: absolute; top: 14px; left: 14px; z-index: 5;
+  font-family: var(--font-body); font-weight: 700; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.4rem 0.9rem; cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.room-hint {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  color: var(--ink-soft); font-size: 0.85rem; margin: 0;
+  background: rgba(36,28,34,0.7); padding: 4px 12px; border-radius: 999px;
+}
+.muted { color: var(--ink-soft); }
