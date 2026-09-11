@@ -161,12 +161,24 @@ a:hover { color: var(--lamp-deep); }
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   perspective: 1200px;
+  /* the room's own color fills any letterbox space around the fixed-ratio scene */
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* The whole scene zooms together via one transform. */
+/* The scene is a FIXED-RATIO canvas (16:10). It scales to fit inside the
+   viewport, so the whole room is always visible in the neutral view and object
+   positions never depend on the browser window shape. aspect-ratio + max
+   width/height keep it letterboxed rather than stretched or clipped. */
 .room-scene {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  /* Fit inside the viewport: width is the smaller of full width, or the width
+     that a 16:10 box would have at the available height. Height follows from
+     aspect-ratio. This letterboxes the room instead of stretching or clipping. */
+  width: min(100%, (100vh - 5.5rem) * 1.6);
   transform-origin: 50% 50%;
   transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
   will-change: transform;
@@ -232,24 +244,23 @@ a:hover { color: var(--lamp-deep); }
    They are sized small because the scene is scaled ~2.2x when open, so a
    compact panel reads at a comfortable size once zoomed. ---- */
 .obj-panel {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 6px);
-  transform: translateX(-50%);
-  width: 240px;
+  width: 360px;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 10px;
+  padding: 18px;
   box-shadow: var(--shadow);
   text-align: left;
   cursor: default;
-  font-size: 0.62rem;
-  animation: panel-in 400ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  font-size: 1rem;
 }
-.obj-panel h2 { font-size: 0.95rem; margin-bottom: 6px; }
-.obj-panel--wide { width: 260px; }
-@keyframes panel-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+.obj-panel h2 { font-size: 1.4rem; margin-bottom: 10px; }
+/* Panels render at true 1x in the overlay (outside the scaled scene), so text
+   is never magnified and stays crisp. Sizes are the natural reading sizes; no
+   counter-scale math is needed. --wide and --sm only tune the width. */
+.obj-panel--wide { width: 420px; }
+.obj-panel--sm { width: 340px; }
 
 /* ---- turntable ---- */
 .vinyl {
@@ -306,25 +317,133 @@ a:hover { color: var(--lamp-deep); }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(180deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 4px);
 }
-.crt-idle { color: var(--teal); font-family: var(--font-body); font-weight: 700; letter-spacing: 0.1em; }
 .crt-base { width: 40%; height: 22px; margin: 0 auto; background: #c7b096; border-radius: 0 0 8px 8px; }
+/* The in-room preview: always-on, decorative stats on the screen. It fills the
+   screen, has no chrome of its own (the CRT frame is the frame), and uses the
+   SAME container-relative sizing as the snapped panel (below) — same cqw font
+   factor, same cqw padding — so the layout is proportionally identical in both
+   states. It looks smaller only because its container (the room-size screen) is
+   smaller. Non-interactive; the crisp snapped panel handles input. */
+.crt-screen { container-type: size; }
+.crt-screen .crt-content--preview {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: left; /* the preview sits in a <button>, which centers by default */
+  background: none; border: none; border-radius: 0; box-shadow: none;
+  /* identical to .is-snapped .crt-content, but pure cqw (no rem clamp) so it
+     keeps scaling down proportionally at the small preview size. */
+  padding: 5cqw 6cqw;
+  font-size: 3.2cqw;
+}
 /* .crt-content font-size is the MASTER DIAL for the whole screen: every child
    below is sized in `em` (relative to this), so changing this one value scales
-   all the stats proportionally. */
-.crt-content { padding: 10px 12px; width: 100%; height: 100%; overflow-y: auto; color: var(--teal); font-size: 0.5rem; }
+   all the stats proportionally. It renders at true 1x in the overlay, styled
+   as a terminal screen (dark background, teal text). */
+.crt-content {
+  width: 460px;
+  max-width: 100%;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  color: var(--teal);
+  font-size: 1rem;
+  /* dark screen + scanlines, matching the in-room CRT — sells "this is the
+     monitor screen" while the panel is really a 1x window in front of it. */
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 4px),
+    #14100f;
+  border: 12px solid #d9c3a8;
+  border-radius: 16px;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.7), 0 0 0 2px #b39b7f, var(--shadow);
+}
+/* Snapped mode: the wrapper is positioned onto the real (zoomed) CRT screen
+   rect. The panel fills that box exactly and drops its own bezel — the actual
+   CRT frame behind it is the bezel. Font-size scales with the box via
+   container units, so the stats fill the large screen and stay crisp (no
+   transform, so no blur). */
+.room-overlay-panel.is-snapped {
+  container-type: inline-size;
+}
+.room-overlay-panel.is-snapped .crt-content {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 6px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+  font-size: clamp(0.7rem, 3.2cqw, 1.5rem);
+  padding: 5cqw 6cqw;
+}
 .crt-content h2 { color: var(--lamp); font-size: 1.7em; margin: 0 0 0.5em; }
 .crt-content h3 { font-size: 1.24em; color: var(--ink); margin: 0 0 0.4em; letter-spacing: 0.02em; }
 .crt-metric { margin: 0.3em 0 0.9em; color: var(--ink-soft); font-size: 1.1em; }
 .crt-num { font-family: var(--font-display); font-size: 2.8em; color: var(--lamp); }
-.crt-cols { display: flex; gap: 14px; margin-top: 1em; }
-.crt-cols section { flex: 1; min-width: 0; }
-.crt-cols ol { list-style: none; padding: 0; margin: 0; font-size: 1.04em; }
-.crt-cols li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(127,174,158,0.2); }
-.crt-cols li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Image-rich ranked stat rows: cover/photo + name + proportional bar + value.
+   The bar width is set inline as a % of the top item, so relative weight is
+   readable at a glance without a hard-to-read chart. */
+.stat-list { list-style: none; padding: 0; margin: 0 0 1em; font-size: 1.04em; }
+.stat-row {
+  display: flex; align-items: center; gap: 0.7em;
+  padding: 0.35em 0; border-bottom: 1px solid rgba(127,174,158,0.18);
+}
+.stat-avatar {
+  flex: 0 0 auto; width: 2.4em; height: 2.4em; border-radius: 4px;
+  background: var(--surface-2); overflow: hidden; display: block;
+  box-shadow: var(--shadow-sm);
+}
+.stat-avatar--round { border-radius: 50%; }
+.stat-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stat-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15em; }
+.stat-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-sub { font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-bar { height: 0.4em; background: rgba(127,174,158,0.15); border-radius: 999px; overflow: hidden; }
+.stat-bar-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--lamp), var(--rose)); border-radius: 999px; }
+.stat-value { flex: 0 0 auto; color: var(--ink-soft); font-size: 0.9em; white-space: nowrap; }
 
 /* ---- room chrome ---- */
+/* 1x overlay: sits above the scaled scene, centers the active panel, and dims
+   the zoomed room behind it. Clicking the backdrop steps back to the room. */
+.room-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+  animation: overlay-in 220ms ease both;
+}
+/* Computer: centered and dimmed, so the panel reads as the CRT screen while the
+   zoomed monitor sits behind it. */
+.room-overlay--computer {
+  align-items: center;
+  background: rgba(20, 15, 18, 0.45);
+  transition: background 200ms ease;
+}
+/* While waiting for the zoom to settle (before the panel is snapped), keep the
+   backdrop clear so the always-on in-room preview shows through — no flash. */
+.room-overlay--computer.room-overlay--waiting {
+  background: transparent;
+}
+/* Turntable and shelf: no dim, panel anchored low so the object (record, shelf)
+   stays visible above it. */
+.room-overlay--turntable,
+.room-overlay--shelf {
+  align-items: flex-end;
+  padding-bottom: 32px;
+}
+.room-overlay-panel {
+  animation: panel-in 360ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
+
 .room-back {
-  position: absolute; top: 14px; left: 14px; z-index: 5;
+  position: absolute; top: 14px; left: 14px; z-index: 6;
   font-family: var(--font-body); font-weight: 700; color: var(--ink);
   background: var(--surface); border: 1px solid var(--line);
   border-radius: 999px; padding: 0.4rem 0.9rem; cursor: pointer;
