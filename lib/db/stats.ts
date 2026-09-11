@@ -24,6 +24,7 @@ export function topArtists(userId: string, limit = 10) {
   return db
     .select({
       artist: tracks.artistName,
+      artistId: sql<string>`max(${tracks.artistId})`,
       minutes: sql<number>`round(sum(${plays.msPlayed}) / 60000.0, 1)`,
       plays: sql<number>`count(*)`,
     })
