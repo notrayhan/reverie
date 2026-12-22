@@ -1,6 +1,6 @@
-# Reverie
+# reverie
 
-Reverie turns your Spotify listening into a cozy bedroom web app. The room is the player interface. You click objects in the room to use them:
+reverie turns your Spotify listening into a cozy bedroom web app. The room is the player interface. You click objects in the room to use them:
 
 - The turntable shows what is playing, with playback controls and a button to move audio to this tab.
 - The shelf lets you search for songs on Spotify and start playback.
