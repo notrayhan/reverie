@@ -17,10 +17,11 @@ export function useStats() {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(() => {
-    setLoading(true);
     fetch("/api/stats")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setStats(d))
+      .then((d) => {
+        if (d) setStats(d);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -41,11 +42,11 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
   return (
     <>
       <h2>your listening</h2>
-      {loading && <p className="muted">booting…</p>}
-      {!loading && stats && stats.minutes === 0 && (
+      {loading && !stats && <p className="muted">booting…</p>}
+      {stats && stats.minutes === 0 && (
         <p className="muted">no plays over 30s yet. put a record on.</p>
       )}
-      {!loading && stats && stats.minutes > 0 && (
+      {stats && stats.minutes > 0 && (
         <>
           <div className="crt-metric">
             <span className="crt-num">{stats.minutes}</span> minutes listened

@@ -180,8 +180,8 @@ a:hover { color: var(--lamp-deep); }
      aspect-ratio. This letterboxes the room instead of stretching or clipping. */
   width: min(100%, (100vh - 5.5rem) * 1.6);
   transform-origin: 50% 50%;
-  transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
 }
 
 .room-wall {
@@ -234,7 +234,7 @@ a:hover { color: var(--lamp-deep); }
   transition: filter 200ms, transform 200ms;
 }
 .room-object:not(:disabled):hover { filter: brightness(1.12) drop-shadow(0 0 18px rgba(232,165,82,0.4)); }
-.room-object:disabled { cursor: default; }
+.room-object:disabled { cursor: default; filter: none; }
 
 .room-object--computer { right: 6%; top: 38%; width: 320px; }
 .room-object--turntable { left: 10%; top: 46%; width: 240px; }
@@ -445,6 +445,10 @@ a:hover { color: var(--lamp-deep); }
 }
 .room-overlay-panel {
   animation: panel-in 360ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+/* Snapped panel sits inside the zoomed CRT bezel, so fade in place with no slide. */
+.room-overlay-panel.is-snapped {
+  animation: overlay-in 160ms ease both;
 }
 @keyframes overlay-in { from { opacity: 0; } }
 @keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }

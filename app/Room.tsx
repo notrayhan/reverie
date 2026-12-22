@@ -81,9 +81,9 @@ export default function Room({ accessToken }: { accessToken?: string }) {
       setScreenRect(null);
       return;
     }
-    // Backstop: if transitionend is missed, measure once the 700ms zoom is
+    // Backstop: if transitionend is missed, measure once the 560ms zoom is
     // surely done. Whichever fires first wins; the other is a no-op re-measure.
-    const t = window.setTimeout(measureScreen, 760);
+    const t = window.setTimeout(measureScreen, 620);
     window.addEventListener("resize", measureScreen);
     return () => {
       window.clearTimeout(t);
@@ -91,11 +91,12 @@ export default function Room({ accessToken }: { accessToken?: string }) {
     };
   }, [focus, measureScreen]);
 
-  // The zoom is a 700ms CSS transition; measure once it settles so we snap to
-  // the final resting rect. This is the FIRST measurement, so the panel does
-  // not appear until it can appear in the right place.
+  // The zoom is a 560ms CSS transition; measure once it settles so we snap to
+  // the final resting rect. Guard target so child transitions never snap early.
   function onSceneTransitionEnd(e: React.TransitionEvent) {
-    if (e.propertyName === "transform" && focus === "computer") measureScreen();
+    if (e.target === e.currentTarget && e.propertyName === "transform" && focus === "computer") {
+      measureScreen();
+    }
   }
 
   const snap =
