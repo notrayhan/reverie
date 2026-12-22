@@ -6,7 +6,7 @@ import type { Collectible, GenreCount, RoomThemeId } from "@/lib/room";
 export type Stats = {
   minutes: number;
   topArtists: { artist: string; minutes: number; plays: number; imageUrl: string | null }[];
-  topTracks: { title: string; artist: string; plays: number; albumArtUrl: string | null }[];
+  topTracks: { id: string; title: string; artist: string; plays: number; albumArtUrl: string | null }[];
   byHour: { hour: number; plays: number }[];
   topGenres: GenreCount[];
   roomTheme: RoomThemeId;
@@ -88,7 +88,7 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
           <h3>top tracks</h3>
           <ul className="stat-list">
             {stats.topTracks.map((t) => (
-              <li key={`${t.title}-${t.artist}`} className="stat-row">
+              <li key={t.id} className="stat-row">
                 <span className="stat-avatar">
                   {t.albumArtUrl && (
                     // eslint-disable-next-line @next/next/no-img-element

@@ -10,24 +10,27 @@ import Shelf, { ShelfPanel } from "./objects/Shelf";
 import Computer, { ComputerPanel, useStats } from "./objects/Computer";
 import Collectibles from "./objects/Collectibles";
 
-type Focus = "room" | "computer" | "turntable" | "shelf";
+type Focus = "room" | "computer" | "turntable" | "shelf" | "poster";
 
 // Center-origin zoom transforms targeting exact object centers in the 1200x750
 // RoomSceneSvg viewBox. Offset = (50% - objectCenter%).
 // - CRT glass center: (928/1200 = 77.33%, 421/750 = 56.13%) -> (-27.33%, -6.13%)
 // - Turntable center: (306/1200 = 25.5%, 540/750 = 72%)     -> (+24.5%, -22%)
 // - Shelf center:     (660/1200 = 55%, 230/750 = 30.7%)     -> (-5%, +19.3%)
+// - Poster center:    (59.8%, 49.0%) -> shifted up (-2.5%) to clear card below
 const TRANSLATE: Record<Focus, string> = {
   room: "0%, 0%",
   computer: "-27.3333%, -6.1333%",
   turntable: "24.5%, -22%",
   shelf: "-5%, 19.3%",
+  poster: "-9.8%, -2.5%",
 };
 const SCALE: Record<Focus, number> = {
   room: 1,
   computer: 3.1,
   turntable: 2.05,
   shelf: 2.1,
+  poster: 2.35,
 };
 
 export default function Room({ accessToken }: { accessToken?: string }) {
@@ -59,6 +62,12 @@ export default function Room({ accessToken }: { accessToken?: string }) {
   const collectibles = stats?.collectibles ?? [];
   const selectedCollectible = collectibles.find((c) => c.id === selectedCollectibleId) ?? null;
   const playing = Boolean(playback.nowPlaying && !playback.paused);
+  const topArtist = stats?.topArtists?.[0] ?? null;
+  const fallbackTrack = stats?.topTracks?.[0] ?? null;
+  const posterArt = topArtist?.imageUrl ?? fallbackTrack?.albumArtUrl ?? null;
+  const posterIsArtist = Boolean(topArtist?.imageUrl);
+  const posterLabel = posterIsArtist ? topArtist?.artist ?? null : fallbackTrack?.title ?? topArtist?.artist ?? null;
+  const wallTracks = (stats?.topTracks ?? []).filter((t) => t.albumArtUrl).slice(0, 2);
 
   const viewportStyle = artColors
     ? ({
@@ -82,6 +91,51 @@ export default function Room({ accessToken }: { accessToken?: string }) {
         }}
       >
         <RoomSceneSvg playing={playing} />
+
+        {/* Personal music wall: top-artist poster and playable album sleeves. */}
+        {posterArt && (
+          <button
+            type="button"
+            className="wall-poster-frame"
+            onClick={() => {
+              setSelectedCollectibleId(null);
+              setFocus("poster");
+            }}
+            disabled={!inRoom}
+            title={posterLabel ? (posterIsArtist ? `top artist: ${posterLabel}` : `top track: ${posterLabel}`) : "your top artist"}
+            aria-label={posterLabel ? `Music poster: ${posterLabel}` : "Open poster"}
+          >
+            <span className="wall-poster-tape wall-poster-tape--l" aria-hidden />
+            <span className="wall-poster-tape wall-poster-tape--r" aria-hidden />
+            <span className="wall-poster-print">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={posterArt} alt="" crossOrigin="anonymous" />
+              {posterLabel && (
+                <span className="wall-poster-meta">
+                  <span className="wall-poster-caption">{posterLabel}</span>
+                </span>
+              )}
+            </span>
+          </button>
+        )}
+
+        {wallTracks.map((track, idx) => (
+          <button
+            key={track.id}
+            type="button"
+            className={`wall-sleeve wall-sleeve--${idx + 1}`}
+            onClick={() => {
+              setSelectedCollectibleId(null);
+              playback.playUri(`spotify:track:${track.id}`);
+            }}
+            disabled={!inRoom || !playback.deviceId}
+            title={`play ${track.title} by ${track.artist}`}
+            aria-label={`Play ${track.title} by ${track.artist}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={track.albumArtUrl ?? ""} alt="" crossOrigin="anonymous" />
+          </button>
+        ))}
 
         <button
           className="room-object room-object--computer"
@@ -148,6 +202,28 @@ export default function Room({ accessToken }: { accessToken?: string }) {
           {focus === "shelf" && (
             <div className="room-overlay-panel" onClick={(e) => e.stopPropagation()}>
               <ShelfPanel playback={playback} />
+            </div>
+          )}
+          {focus === "poster" && (
+            <div className="room-overlay-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="obj-panel obj-panel--sm">
+                <h2>{posterLabel ?? "your poster"}</h2>
+                <p style={{ margin: "0 0 6px", color: "var(--ink)" }}>
+                  {posterIsArtist ? "this is your top artist." : "this is your top track."}
+                </p>
+                {posterIsArtist && topArtist && (
+                  <p className="muted" style={{ margin: 0 }}>
+                    {topArtist.minutes} min listened · {topArtist.plays}{" "}
+                    {topArtist.plays === 1 ? "play" : "plays"}
+                  </p>
+                )}
+                {!posterIsArtist && fallbackTrack && (
+                  <p className="muted" style={{ margin: 0 }}>
+                    {fallbackTrack.artist} · {fallbackTrack.plays}{" "}
+                    {fallbackTrack.plays === 1 ? "play" : "plays"}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>

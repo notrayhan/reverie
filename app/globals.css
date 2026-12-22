@@ -152,45 +152,46 @@ a:hover { color: var(--lamp-deep); }
    ============================================================ */
 
 .room-viewport {
-  /* Room architecture tokens (themes override these; future collectibles can
-     also override individual furniture tokens like --turntable-body). */
-  --wall-top: #43323a;
-  --wall-bottom: #33252c;
-  --wall-side: #2e2228;
-  --wall-side-deep: #22191e;
-  --floor-top: #3e2e2c;
-  --floor-bottom: #261c1d;
-  --wood-mid: #7d5940;
-  --wood-dark: #4f3626;
-  --wood-shadow: #2f2018;
-  --desk-back: #6e4e38;
-  --desk-top: #8f6546;
-  --brass: #d4a65a;
-  --brass-dark: #8c6a34;
-  --curtain: #b88c88;
-  --rug-main: #7d4c50;
-  --rug-trim: rgba(232, 165, 82, 0.55);
-  --sky-top: #342f54;
-  --sky-mid: #a86c74;
-  --sky-bottom: #f0b072;
-  --spine-1: #cf8a86;
-  --spine-2: #7fae9e;
-  --spine-3: #e8a552;
-  --spine-4: #b98a6a;
-  --spine-5: #d9c3a8;
+  /* Room architecture tokens — warm cocoa study desk at dusk. */
+  --wall-top: #4b3838;
+  --wall-bottom: #382829;
+  --wall-wainscot: var(--wall-side-deep);
+  --wall-side-deep: #24191a;
+  --floor-top: #47332c;
+  --floor-bottom: #2b1e1b;
+  --wood-mid: #8e6344;
+  --wood-dark: #5a3c29;
+  --wood-shadow: #382418;
+  --desk-back: #7d563c;
+  --desk-top: #a2724e;
+  --desk-mat: #47373a;
+  --cork: #8f6849;
+  --brass: #e0b264;
+  --brass-dark: #946d34;
+  --curtain: #c79a90;
+  --rug-main: #8a514c;
+  --rug-trim: rgba(242, 198, 128, 0.55);
+  --sky-top: #3e3358;
+  --sky-mid: #bd7672;
+  --sky-bottom: #f5ba78;
+  --spine-1: #d49088;
+  --spine-2: #87b39f;
+  --spine-3: #ebb060;
+  --spine-4: #c4926f;
+  --spine-5: #e2ccb2;
 
   /* Reskinnable hero object tokens */
-  --turntable-top: #9e6f49;
-  --turntable-body: #6e4a2f;
-  --turntable-trim: #cbb6a8;
-  --vinyl-color: #1c1618;
-  --vinyl-label-color: #cf8a86;
-  --crt-case: #e0ccb2;
-  --crt-bezel: #bfa78b;
-  --crt-shadow: #7a6653;
+  --turntable-top: #aa764c;
+  --turntable-body: #785032;
+  --turntable-trim: #e0c8b2;
+  --vinyl-color: #1e1717;
+  --vinyl-label-color: #d49088;
+  --crt-case: #ead7be;
+  --crt-bezel: #c8af92;
+  --crt-shadow: #856d57;
 
   --lamp-theme: var(--lamp);
-  --glow-theme: rgba(232, 165, 82, 0.42);
+  --glow-theme: rgba(232, 165, 82, 0.24);
 
   position: relative;
   width: 100%;
@@ -206,7 +207,6 @@ a:hover { color: var(--lamp-deep); }
 .room-viewport[data-theme="lofi"] {
   --wall-top: #2c3944;
   --wall-bottom: #212c36;
-  --wall-side: #1c262e;
   --wall-side-deep: #141c24;
   --curtain: #6c8791;
   --rug-main: #3e6066;
@@ -215,13 +215,12 @@ a:hover { color: var(--lamp-deep); }
   --sky-mid: #3a5c78;
   --sky-bottom: #8fb5bf;
   --lamp-theme: #f0c27b;
-  --glow-theme: rgba(127, 174, 158, 0.42);
+  --glow-theme: rgba(127, 174, 158, 0.24);
 }
 
 .room-viewport[data-theme="rock"] {
   --wall-top: #3e2839;
   --wall-bottom: #2b1b27;
-  --wall-side: #241620;
   --wall-side-deep: #190f17;
   --curtain: #8f5c66;
   --rug-main: #643642;
@@ -230,13 +229,12 @@ a:hover { color: var(--lamp-deep); }
   --sky-mid: #82445e;
   --sky-bottom: #dc8a73;
   --lamp-theme: #e59881;
-  --glow-theme: rgba(207, 138, 134, 0.42);
+  --glow-theme: rgba(207, 138, 134, 0.24);
 }
 
 .room-viewport[data-theme="hiphop"] {
   --wall-top: #453126;
   --wall-bottom: #31221a;
-  --wall-side: #291c15;
   --wall-side-deep: #1e140f;
   --curtain: #a8744c;
   --rug-main: #8f582f;
@@ -245,13 +243,12 @@ a:hover { color: var(--lamp-deep); }
   --sky-mid: #b85f30;
   --sky-bottom: #f2b75e;
   --lamp-theme: #f2b75e;
-  --glow-theme: rgba(242, 183, 94, 0.44);
+  --glow-theme: rgba(242, 183, 94, 0.26);
 }
 
 .room-viewport[data-theme="electronic"] {
   --wall-top: #2a2146;
   --wall-bottom: #1d1733;
-  --wall-side: #18132b;
   --wall-side-deep: #110d20;
   --curtain: #625699;
   --rug-main: #3e3263;
@@ -260,7 +257,7 @@ a:hover { color: var(--lamp-deep); }
   --sky-mid: #613d8c;
   --sky-bottom: #6ec5d6;
   --lamp-theme: #8ad6e4;
-  --glow-theme: rgba(110, 197, 214, 0.44);
+  --glow-theme: rgba(110, 197, 214, 0.26);
 }
 
 /* Fixed 16:10 canvas filling room-viewport with zero letterbox bars. */
@@ -308,8 +305,8 @@ a:hover { color: var(--lamp-deep); }
 
 /* Turntable: x 146..468, y 494..592 -> 12.17%, 65.87%, 26.83%, 13.07% */
 .room-object--turntable { left: 12%; top: 64.5%; width: 27%; height: 15%; }
-/* Shelf: x 488..886, y 162..298 -> 40.67%, 21.6%, 33.17%, 18.13% */
-.room-object--shelf { left: 40.5%; top: 21%; width: 33.5%; height: 19%; }
+/* Shelf: x 492..898, y 162..298 -> 41%, 21.6%, 33.83%, 18.13% */
+.room-object--shelf { left: 41%; top: 21%; width: 34%; height: 19%; }
 /* Computer (CRT): x 790..1084, y 296..576 -> 65.83%, 39.47%, 24.5%, 37.33% */
 .room-object--computer { left: 65.8%; top: 39.5%; width: 24.5%; height: 37.5%; }
 
@@ -332,15 +329,15 @@ a:hover { color: var(--lamp-deep); }
   border-radius: 999px;
 }
 .hotspot-glow--turntable {
-  background: radial-gradient(ellipse at 50% 54%, rgba(255, 206, 128, 0.5) 0%, var(--glow-live, var(--glow-theme)) 36%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 54%, rgba(255, 214, 152, 0.22) 0%, var(--glow-live, var(--glow-theme)) 38%, transparent 72%);
 }
 .hotspot-glow--shelf {
   inset: -14% -6%;
-  background: radial-gradient(ellipse at 44% 58%, rgba(255, 206, 128, 0.48) 0%, var(--glow-live, var(--glow-theme)) 38%, transparent 74%);
+  background: radial-gradient(ellipse at 44% 58%, rgba(255, 214, 152, 0.2) 0%, var(--glow-live, var(--glow-theme)) 40%, transparent 74%);
 }
 .hotspot-glow--computer {
   inset: -10%;
-  background: radial-gradient(ellipse at 50% 48%, rgba(255, 206, 128, 0.44) 0%, var(--glow-live, var(--glow-theme)) 40%, transparent 74%);
+  background: radial-gradient(ellipse at 50% 48%, rgba(255, 214, 152, 0.18) 0%, var(--glow-live, var(--glow-theme)) 42%, transparent 74%);
 }
 .room-object:not(:disabled):hover .hotspot-glow,
 .room-object:not(:disabled):focus-visible .hotspot-glow {
@@ -361,6 +358,33 @@ a:hover { color: var(--lamp-deep); }
 @keyframes record-breathe {
   0%, 100% { opacity: 0.3; transform: scale(0.96); }
   50% { opacity: 0.72; transform: scale(1.04); }
+}
+
+.turntable-notes {
+  position: absolute;
+  left: 34%;
+  top: -18%;
+  width: 34%;
+  height: 50%;
+  pointer-events: none;
+  color: var(--lamp-live, var(--lamp-theme));
+}
+.music-note {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 18px;
+  opacity: 0;
+  animation: note-float 3.8s ease-in-out infinite;
+}
+.music-note--1 { left: 10%; width: 16px; height: 20px; animation-delay: 0s; }
+.music-note--2 { left: 48%; width: 12px; height: 16px; animation-delay: 1.3s; }
+.music-note--3 { left: 76%; width: 13px; height: 17px; animation-delay: 2.5s; }
+@keyframes note-float {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(-6deg) scale(0.8); }
+  18% { opacity: 0.68; }
+  72% { opacity: 0.38; }
+  100% { opacity: 0; transform: translate(14px, -46px) rotate(10deg) scale(1.05); }
 }
 
 .hotspot-label {
@@ -431,14 +455,14 @@ a:hover { color: var(--lamp-deep); }
 
 /* ---- Computer / CRT glass mapped inside the SVG monitor bezel ----
    Inside .room-object--computer (x 789.6..1083.6 = 294w, y 296.25..577.5 = 281.25h),
-   SVG glass rect is x 814..1042 (228w), y 336..506 (170h), rx 10. */
+   SVG glass rect is x 814..1042 (228w), y 336..506 (170h), rx 14. */
 .crt-screen {
   position: absolute;
   left: 8.299%;
   top: 14.133%;
   width: 77.551%;
   height: 60.444%;
-  border-radius: 4.386% / 5.882%;
+  border-radius: 6.14% / 8.235%;
   overflow: hidden;
   container-type: size;
   background: #14100f;
@@ -448,8 +472,8 @@ a:hover { color: var(--lamp-deep); }
 .room-object--computer:not(:disabled):hover .crt-screen,
 .room-object--computer:not(:disabled):focus-visible .crt-screen {
   box-shadow:
-    inset 0 0 24px rgba(0, 0, 0, 0.55),
-    0 0 18px var(--glow-live, var(--glow-theme));
+    inset 0 0 24px rgba(0, 0, 0, 0.58),
+    0 0 12px var(--glow-live, var(--glow-theme));
 }
 .crt-screen::after {
   content: "";
@@ -494,7 +518,7 @@ a:hover { color: var(--lamp-deep); }
   border-radius: 12px;
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
 }
-/* Exact resting projection of SVG rect (814, 336, 228x170, rx=10) at
+/* Exact resting projection of SVG rect (814, 336, 228x170, rx=14) at
    scale(3.1) translate(-27.3333%, -6.1333%) so it lands flush with zero JS lag.
    Wait until ~400ms (bezel is <1px from rest) before crossfading in. */
 .room-overlay-panel.is-snapped {
@@ -503,7 +527,7 @@ a:hover { color: var(--lamp-deep); }
   top: 14.867%;
   width: 58.9%;
   height: 70.267%;
-  border-radius: 4.386% / 5.882%;
+  border-radius: 6.14% / 8.235%;
   overflow: hidden;
   container-type: inline-size;
   animation: overlay-in 80ms ease 400ms both;
@@ -562,6 +586,10 @@ a:hover { color: var(--lamp-deep); }
   align-items: center;
   background: rgba(20, 15, 18, 0.34);
 }
+.room-overlay--poster {
+  align-items: flex-end;
+  padding-bottom: 20px;
+}
 .room-overlay--turntable,
 .room-overlay--shelf {
   align-items: flex-end;
@@ -613,7 +641,7 @@ a:hover { color: var(--lamp-deep); }
   filter: grayscale(1);
 }
 .collectible.is-unlocked {
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px var(--glow-live, var(--glow-theme)));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px var(--glow-live, var(--glow-theme)));
 }
 .collectible:not(:disabled):hover,
 .collectible:not(:disabled):focus-visible,
@@ -628,12 +656,12 @@ a:hover { color: var(--lamp-deep); }
 }
 .collectible:disabled { cursor: default; }
 
-.collectible--shelf-left { left: 42%; top: 32.8%; width: 4.2%; aspect-ratio: 44 / 28; }
-.collectible--shelf-right { left: 66.5%; top: 30.8%; width: 4.4%; aspect-ratio: 40 / 36; }
-.collectible--desk { left: 53.5%; top: 65.5%; width: 4.2%; aspect-ratio: 1; }
-.collectible--floor { left: 45%; top: 62.5%; width: 4.6%; aspect-ratio: 46 / 58; }
-.collectible--wall { left: 36.2%; top: 16%; width: 4.8%; aspect-ratio: 1; }
-.collectible--window { left: 26%; top: 38.2%; width: 4.2%; aspect-ratio: 1; }
+.collectible--shelf-left { left: 42%; top: 30.8%; width: 4.5%; aspect-ratio: 44 / 28; }
+.collectible--shelf-right { left: 68.2%; top: 28.6%; width: 4.5%; aspect-ratio: 40 / 36; }
+.collectible--desk { left: 54.5%; top: 65%; width: 4.8%; aspect-ratio: 1; }
+.collectible--floor { left: 41.2%; top: 60.5%; width: 5.4%; aspect-ratio: 46 / 58; }
+.collectible--wall { left: 34.4%; top: 20.5%; width: 5.4%; aspect-ratio: 1; }
+.collectible--window { left: 22.8%; top: 38.9%; width: 4.6%; aspect-ratio: 1; }
 
 .collectible-card {
   position: absolute;
@@ -677,3 +705,105 @@ a:hover { color: var(--lamp-deep); }
   margin: 4px 0 0;
   color: var(--ink-soft);
 }
+
+/* ---- Personal music wall (top artist poster + playable album sleeves) ---- */
+.wall-sleeve {
+  position: absolute;
+  top: 16.9%;
+  width: 6.4%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(242, 233, 221, 0.25);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 14px rgba(14, 8, 8, 0.42);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+.wall-sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wall-sleeve--1 { left: 78.2%; transform: rotate(-2deg); }
+.wall-sleeve--2 { left: 86.2%; transform: rotate(2.5deg); }
+.wall-sleeve:not(:disabled):hover,
+.wall-sleeve:not(:disabled):focus-visible {
+  transform: translateY(-4px) scale(1.06) rotate(0deg);
+  box-shadow: 0 10px 20px rgba(14, 8, 8, 0.5), 0 0 12px var(--glow-live, var(--glow-theme));
+}
+.wall-sleeve:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 3px;
+}
+.wall-sleeve:disabled { cursor: default; }
+
+.wall-poster-frame {
+  position: absolute;
+  width: 9.2%;
+  aspect-ratio: 3 / 4;
+  left: 55.2%;
+  top: 39.2%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transform: rotate(-1.2deg);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+.wall-poster-print {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #1c1618;
+  box-shadow: 0 8px 18px rgba(14, 8, 8, 0.44);
+}
+.wall-poster-print img {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: cover;
+  display: block;
+}
+.wall-poster-meta {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 6px 6px;
+  background: #1c1618;
+  text-align: center;
+}
+.wall-poster-caption {
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 0.62vw, 0.6rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-poster-tape {
+  position: absolute;
+  top: -5px;
+  width: 26%;
+  height: 9px;
+  background: rgba(235, 212, 174, 0.72);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+  pointer-events: none;
+}
+.wall-poster-tape--l { left: 8%; transform: rotate(-16deg); }
+.wall-poster-tape--r { right: 8%; transform: rotate(14deg); }
+.wall-poster-frame:not(:disabled):hover,
+.wall-poster-frame:not(:disabled):focus-visible {
+  transform: translateY(-3px) scale(1.04) rotate(0deg);
+  filter: drop-shadow(0 0 10px var(--glow-live, var(--glow-theme)));
+}
+.wall-poster-frame:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.wall-poster-frame:disabled { cursor: default; }

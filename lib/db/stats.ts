@@ -42,6 +42,7 @@ export function topArtists(userId: string, limit = 10) {
 export function topTracks(userId: string, limit = 10) {
   return db
     .select({
+      id: tracks.id,
       title: tracks.title,
       artist: tracks.artistName,
       albumArtUrl: tracks.albumArtUrl,

@@ -21,7 +21,22 @@ export default function Turntable({
   return (
     <div className={`obj-turntable ${active ? "is-active" : ""} ${playing ? "is-playing" : ""}`}>
       <span className="hotspot-glow hotspot-glow--turntable" aria-hidden />
-      {playing && <span className="turntable-pulse" aria-hidden />}
+      {playing && (
+        <>
+          <span className="turntable-pulse" aria-hidden />
+          <span className="turntable-notes" aria-hidden>
+            <svg className="music-note music-note--1" viewBox="-2 0 16 22">
+              <path d="M12 3v12.2a3.2 3.2 0 1 1-1.6-2.76V6.2L5.5 7.4v9.3a3.2 3.2 0 1 1-1.6-2.76V6.2L12 3Z" fill="currentColor" />
+            </svg>
+            <svg className="music-note music-note--2" viewBox="0 0 14 22">
+              <path d="M8 3v12.2a3.2 3.2 0 1 1-1.6-2.76V3h1.6c2.6 0 4.5 1.8 4.8 4.3-1.4-1.3-3-1.8-4.8-1.9Z" fill="currentColor" />
+            </svg>
+            <svg className="music-note music-note--3" viewBox="0 0 14 22">
+              <path d="M8 3v12.2a3.2 3.2 0 1 1-1.6-2.76V3h1.6c2.6 0 4.5 1.8 4.8 4.3-1.4-1.3-3-1.8-4.8-1.9Z" fill="currentColor" />
+            </svg>
+          </span>
+        </>
+      )}
       <span className="hotspot-label" aria-hidden>
         {nowPlaying ? "now playing" : "turntable"}
       </span>
