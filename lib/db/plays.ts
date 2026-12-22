@@ -26,6 +26,14 @@ export function upsertTrack(t: {
   durationMs?: number | null;
   genres?: string[];
 }) {
+  const nextGenres = t.genres ?? [];
+  const updateFields = {
+    updatedAt: new Date(),
+    // Preserve previously cached metadata when a later fetch omits it.
+    ...(t.albumArtUrl ? { albumArtUrl: t.albumArtUrl } : {}),
+    ...(nextGenres.length > 0 ? { genres: nextGenres } : {}),
+  };
+
   db.insert(tracks)
     .values({
       id: t.id,
@@ -35,16 +43,12 @@ export function upsertTrack(t: {
       albumName: t.albumName,
       albumArtUrl: t.albumArtUrl,
       durationMs: t.durationMs,
-      genres: t.genres ?? [],
+      genres: nextGenres,
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
       target: tracks.id,
-      set: {
-        albumArtUrl: t.albumArtUrl,
-        genres: t.genres ?? [],
-        updatedAt: new Date(),
-      },
+      set: updateFields,
     })
     .run();
 }

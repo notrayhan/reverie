@@ -58,7 +58,7 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
                 <span className="stat-avatar stat-avatar--round">
                   {a.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.imageUrl} alt="" />
+                    <img src={a.imageUrl} alt="" crossOrigin="anonymous" />
                   )}
                 </span>
                 <span className="stat-body">
@@ -82,7 +82,7 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
                 <span className="stat-avatar">
                   {t.albumArtUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={t.albumArtUrl} alt="" />
+                    <img src={t.albumArtUrl} alt="" crossOrigin="anonymous" />
                   )}
                 </span>
                 <span className="stat-body">

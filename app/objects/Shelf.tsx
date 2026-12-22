@@ -55,7 +55,7 @@ export function ShelfPanel({ playback }: { playback: Playback }) {
             <button className="shelf-result" onClick={() => playback.playUri(r.uri)}>
               {r.artUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={r.artUrl} alt="" width={40} height={40} />
+                <img src={r.artUrl} alt="" width={40} height={40} crossOrigin="anonymous" />
               )}
               <span>
                 <strong>{r.name}</strong>
