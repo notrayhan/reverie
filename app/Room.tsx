@@ -1,140 +1,106 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { ROOM_THEMES } from "@/lib/room";
 import { usePlayback } from "./usePlayback";
+import { useArtColors } from "./useArtColors";
+import RoomSceneSvg from "./RoomSceneSvg";
 import Turntable, { TurntablePanel } from "./objects/Turntable";
 import Shelf, { ShelfPanel } from "./objects/Shelf";
 import Computer, { ComputerPanel, useStats } from "./objects/Computer";
+import Collectibles from "./objects/Collectibles";
 
 type Focus = "room" | "computer" | "turntable" | "shelf";
 
-// To CENTER an object in the viewport we cannot just set transform-origin to
-// it (scaling from a point keeps that point where it already is, off-center).
-// Instead, with a center origin, we translate the object's offset-from-center
-// to the middle, THEN scale. TRANSLATE is the object center as % from viewport
-// center: e.g. CRT at 77%/46% is +27%/-4% from center, so we translate -27%/+4%.
+// Center-origin zoom transforms targeting exact object centers in the 1200x750
+// RoomSceneSvg viewBox. Offset = (50% - objectCenter%).
+// - CRT glass center: (928/1200 = 77.33%, 421/750 = 56.13%) -> (-27.33%, -6.13%)
+// - Turntable center: (306/1200 = 25.5%, 540/750 = 72%)     -> (+24.5%, -22%)
+// - Shelf center:     (660/1200 = 55%, 230/750 = 30.7%)     -> (-5%, +19.3%)
 const TRANSLATE: Record<Focus, string> = {
   room: "0%, 0%",
-  computer: "-28.75%, -5%",
-  turntable: "30%, -10%",
-  shelf: "0%, 26%",
+  computer: "-27.3333%, -6.1333%",
+  turntable: "24.5%, -22%",
+  shelf: "-5%, 19.3%",
 };
 const SCALE: Record<Focus, number> = {
   room: 1,
-  computer: 3.2,
-  turntable: 2.2,
-  shelf: 2.2,
+  computer: 3.1,
+  turntable: 2.05,
+  shelf: 2.1,
 };
-
-// If the measured screen is smaller than this, snapping would cramp the stats,
-// so we fall back to the centered panel. Guards tiny windows.
-const MIN_SNAP_WIDTH = 260;
-const MIN_SNAP_HEIGHT = 200;
-
-type Rect = { left: number; top: number; width: number; height: number };
 
 export default function Room({ accessToken }: { accessToken?: string }) {
   const playback = usePlayback(accessToken);
   const [focus, setFocus] = useState<Focus>("room");
+  const [selectedCollectibleId, setSelectedCollectibleId] = useState<string | null>(null);
 
   const inRoom = focus === "room";
 
-  // Stats power both the always-on in-room preview and the snapped panel.
-  // One fetch, one source of truth. Refresh when the computer is opened.
+  useEffect(() => {
+    if (!selectedCollectibleId && inRoom) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (selectedCollectibleId) setSelectedCollectibleId(null);
+      else if (!inRoom) setFocus("room");
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCollectibleId, inRoom]);
+
   const { stats, loading, refresh } = useStats();
   useEffect(() => {
     if (focus === "computer") refresh();
   }, [focus, refresh]);
 
-  // Snap the computer's 1x stats panel onto the real (zoomed) CRT screen.
-  // We measure the screen element instead of duplicating the transform math,
-  // so it stays correct when the window resizes or the zoom constant changes.
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const crtScreenRef = useRef<HTMLDivElement>(null);
-  const [screenRect, setScreenRect] = useState<Rect | null>(null);
+  const artColors = useArtColors(playback.nowPlaying?.artUrl);
+  const themeId = stats?.roomTheme ?? "dusk";
+  const themeLabel = ROOM_THEMES.find((t) => t.id === themeId)?.label ?? "dusk bedroom";
+  const collectibles = stats?.collectibles ?? [];
+  const selectedCollectible = collectibles.find((c) => c.id === selectedCollectibleId) ?? null;
+  const playing = Boolean(playback.nowPlaying && !playback.paused);
 
-  const measureScreen = useCallback(() => {
-    const viewport = viewportRef.current;
-    const screen = crtScreenRef.current;
-    if (!viewport || !screen) return;
-    const v = viewport.getBoundingClientRect();
-    const s = screen.getBoundingClientRect(); // includes the scene's transform
-    // getBoundingClientRect is the border-box, so it includes the CRT's tan
-    // bezel (scaled). Inset by the bezel fraction so the panel lands inside the
-    // frame, not over it. The bezel is ~10px of a ~320px screen ≈ 3%.
-    const inset = Math.min(s.width, s.height) * 0.045;
-    setScreenRect({
-      left: s.left - v.left + inset,
-      top: s.top - v.top + inset,
-      width: s.width - inset * 2,
-      height: s.height - inset * 2,
-    });
-  }, []);
-
-  // Re-measure on resize while the computer is open. Clear when we leave it.
-  // We do NOT measure on open: at that moment the zoom has not run yet, so the
-  // CRT is still at its small room size. Measuring then would snap the panel to
-  // the wrong rect and cause a visible flash/jump. We wait for the zoom's
-  // transitionend (below) to take the first, correct measurement.
-  useEffect(() => {
-    if (focus !== "computer") {
-      setScreenRect(null);
-      return;
-    }
-    // Backstop: if transitionend is missed, measure once the 560ms zoom is
-    // surely done. Whichever fires first wins; the other is a no-op re-measure.
-    const t = window.setTimeout(measureScreen, 620);
-    window.addEventListener("resize", measureScreen);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener("resize", measureScreen);
-    };
-  }, [focus, measureScreen]);
-
-  // The zoom is a 560ms CSS transition; measure once it settles so we snap to
-  // the final resting rect. Guard target so child transitions never snap early.
-  function onSceneTransitionEnd(e: React.TransitionEvent) {
-    if (e.target === e.currentTarget && e.propertyName === "transform" && focus === "computer") {
-      measureScreen();
-    }
-  }
-
-  const snap =
-    screenRect &&
-    screenRect.width >= MIN_SNAP_WIDTH &&
-    screenRect.height >= MIN_SNAP_HEIGHT
-      ? screenRect
-      : null;
+  const viewportStyle = artColors
+    ? ({
+        "--lamp-live": artColors.lamp,
+        "--glow-live": artColors.glow,
+        "--wall-live": artColors.wallTint,
+      } as React.CSSProperties)
+    : undefined;
 
   return (
-    <div className="room-viewport" ref={viewportRef}>
-      {/* The scene zooms toward the focused object. The object's panel renders
-          separately, at true 1x, in the overlay below — so its text is never
-          magnified by the scene scale and stays crisp. */}
+    <div
+      className="room-viewport"
+      data-theme={themeId}
+      style={viewportStyle}
+    >
       <div
         className="room-scene"
-        onTransitionEnd={onSceneTransitionEnd}
         style={{
           transformOrigin: "50% 50%",
           transform: `scale(${SCALE[focus]}) translate(${TRANSLATE[focus]})`,
         }}
       >
-        <div className="room-wall" />
-        <div className="room-floor" />
-        <div className="room-window" aria-hidden />
+        <RoomSceneSvg playing={playing} />
 
         <button
           className="room-object room-object--computer"
-          onClick={() => setFocus("computer")}
+          onClick={() => {
+            setSelectedCollectibleId(null);
+            setFocus("computer");
+          }}
           aria-label="Open the computer for your listening stats"
           disabled={!inRoom}
         >
-          <Computer active={focus === "computer"} screenRef={crtScreenRef} stats={stats} loading={loading} />
+          <Computer active={focus === "computer"} stats={stats} loading={loading} />
         </button>
 
         <button
           className="room-object room-object--turntable"
-          onClick={() => setFocus("turntable")}
+          onClick={() => {
+            setSelectedCollectibleId(null);
+            setFocus("turntable");
+          }}
           aria-label="Open the turntable for what's playing"
           disabled={!inRoom}
         >
@@ -143,30 +109,33 @@ export default function Room({ accessToken }: { accessToken?: string }) {
 
         <button
           className="room-object room-object--shelf"
-          onClick={() => setFocus("shelf")}
+          onClick={() => {
+            setSelectedCollectibleId(null);
+            setFocus("shelf");
+          }}
           aria-label="Open the shelf for playlists and search"
           disabled={!inRoom}
         >
           <Shelf active={focus === "shelf"} />
         </button>
+
+        <Collectibles
+          items={collectibles}
+          selectedId={selectedCollectibleId}
+          onSelect={setSelectedCollectibleId}
+          disabled={!inRoom}
+        />
       </div>
 
-      {/* 1x overlay: the active object's panel, over the zoomed room. The
-          panel renders at true 1x so its text stays crisp. Placement and
-          backdrop vary per object (see .room-overlay--* in CSS). */}
       {!inRoom && (
         <div
-          className={`room-overlay room-overlay--${focus} ${focus === "computer" && !snap ? "room-overlay--waiting" : ""}`}
+          className={`room-overlay room-overlay--${focus}`}
           onClick={() => setFocus("room")}
         >
-          {/* Computer: render the crisp panel only once it is snapped onto the
-              screen. Until then the always-on in-room preview shows through, so
-              there is no small centered flash during the zoom. */}
-          {focus === "computer" && snap && (
+          {focus === "computer" && (
             <div
               className="room-overlay-panel is-snapped"
               onClick={(e) => e.stopPropagation()}
-              style={{ position: "absolute", left: snap.left, top: snap.top, width: snap.width, height: snap.height }}
             >
               <ComputerPanel stats={stats} loading={loading} />
             </div>
@@ -191,7 +160,36 @@ export default function Room({ accessToken }: { accessToken?: string }) {
       )}
 
       {inRoom && (
-        <p className="room-hint">click the computer, the turntable, or the shelf.</p>
+        <div className="room-badge">
+          {themeLabel}
+        </div>
+      )}
+
+      {inRoom && selectedCollectible && (
+        <div className="collectible-card" role="region" aria-label={selectedCollectible.label}>
+          <div className="collectible-card-head">
+            <span>{selectedCollectible.label}</span>
+            <button
+              type="button"
+              className="collectible-card-close"
+              onClick={() => setSelectedCollectibleId(null)}
+              aria-label="Close collectible note"
+            >
+              ×
+            </button>
+          </div>
+          <p className="collectible-card-rule">{selectedCollectible.rule}</p>
+          <p className="collectible-card-progress">
+            {selectedCollectible.unlocked
+              ? "unlocked"
+              : `${selectedCollectible.progress} / ${selectedCollectible.target} ${selectedCollectible.unit}`}
+            {selectedCollectible.detail ? ` · top genre: ${selectedCollectible.detail}` : ""}
+          </p>
+        </div>
+      )}
+
+      {inRoom && (
+        <p className="room-hint">hover to light up the turntable, shelf, computer, or a collectible.</p>
       )}
     </div>
   );

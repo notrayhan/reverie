@@ -5,7 +5,8 @@ import type { usePlayback } from "../usePlayback";
 
 type Playback = ReturnType<typeof usePlayback>;
 
-// In-room art: the record, always visible; spins while playing.
+// In-room hotspot over the illustrated turntable. Shows a warm hover glow and a
+// subtle amber pulse while a record is spinning.
 export default function Turntable({
   active,
   nowPlaying,
@@ -15,20 +16,15 @@ export default function Turntable({
   nowPlaying: Playback["nowPlaying"];
   paused: boolean;
 }) {
+  const playing = Boolean(nowPlaying && !paused);
+
   return (
-    <div className={`obj-turntable ${active ? "is-active" : ""}`}>
-      <div
-        className="vinyl"
-        style={{ animation: nowPlaying && !paused ? "spin 4s linear infinite" : "none" }}
-        aria-hidden
-      >
-        <span className="vinyl-label">
-          {nowPlaying?.artUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={nowPlaying.artUrl} alt="" className="vinyl-label-art" crossOrigin="anonymous" />
-          )}
-        </span>
-      </div>
+    <div className={`obj-turntable ${active ? "is-active" : ""} ${playing ? "is-playing" : ""}`}>
+      <span className="hotspot-glow hotspot-glow--turntable" aria-hidden />
+      {playing && <span className="turntable-pulse" aria-hidden />}
+      <span className="hotspot-label" aria-hidden>
+        {nowPlaying ? "now playing" : "turntable"}
+      </span>
     </div>
   );
 }
