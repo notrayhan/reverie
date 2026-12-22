@@ -5,13 +5,12 @@ import type { SearchResult, usePlayback } from "../usePlayback";
 
 type Playback = ReturnType<typeof usePlayback>;
 
-// In-room art: a few record spines, always visible.
+// In-room hotspot over the illustrated vinyl wall shelf.
 export default function Shelf({ active }: { active: boolean }) {
   return (
     <div className={`obj-shelf ${active ? "is-active" : ""}`}>
-      <div className="shelf-spines" aria-hidden>
-        <span /><span /><span /><span /><span />
-      </div>
+      <span className="hotspot-glow hotspot-glow--shelf" aria-hidden />
+      <span className="hotspot-label" aria-hidden>shelf</span>
     </div>
   );
 }
@@ -55,7 +54,7 @@ export function ShelfPanel({ playback }: { playback: Playback }) {
             <button className="shelf-result" onClick={() => playback.playUri(r.uri)}>
               {r.artUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={r.artUrl} alt="" width={40} height={40} />
+                <img src={r.artUrl} alt="" width={40} height={40} crossOrigin="anonymous" />
               )}
               <span>
                 <strong>{r.name}</strong>

@@ -138,12 +138,12 @@ a:hover { color: var(--lamp-deep); }
   padding: 2.5rem 1.5rem 4rem;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 /* ============================================================
@@ -152,143 +152,296 @@ a:hover { color: var(--lamp-deep); }
    ============================================================ */
 
 .room-viewport {
+  /* Room architecture tokens — warm cocoa study desk at dusk. */
+  --wall-top: #4b3838;
+  --wall-bottom: #382829;
+  --wall-wainscot: var(--wall-side-deep);
+  --wall-side-deep: #24191a;
+  --floor-top: #47332c;
+  --floor-bottom: #2b1e1b;
+  --wood-mid: #8e6344;
+  --wood-dark: #5a3c29;
+  --wood-shadow: #382418;
+  --desk-back: #7d563c;
+  --desk-top: #a2724e;
+  --desk-mat: #47373a;
+  --cork: #8f6849;
+  --brass: #e0b264;
+  --brass-dark: #946d34;
+  --curtain: #c79a90;
+  --rug-main: #8a514c;
+  --rug-trim: rgba(242, 198, 128, 0.55);
+  --sky-top: #3e3358;
+  --sky-mid: #bd7672;
+  --sky-bottom: #f5ba78;
+  --spine-1: #d49088;
+  --spine-2: #87b39f;
+  --spine-3: #ebb060;
+  --spine-4: #c4926f;
+  --spine-5: #e2ccb2;
+
+  /* Reskinnable hero object tokens */
+  --turntable-top: #aa764c;
+  --turntable-body: #785032;
+  --turntable-trim: #e0c8b2;
+  --vinyl-color: #1e1717;
+  --vinyl-label-color: #d49088;
+  --crt-case: #ead7be;
+  --crt-bezel: #c8af92;
+  --crt-shadow: #856d57;
+
+  --lamp-theme: var(--lamp);
+  --glow-theme: rgba(232, 165, 82, 0.24);
+
   position: relative;
   width: 100%;
-  height: calc(100vh - 5.5rem);
-  min-height: 520px;
+  max-width: calc((100vh - 5.5rem) * 1.6);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
   overflow: hidden;
   border-radius: var(--radius);
-  border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  perspective: 1200px;
-  /* the room's own color fills any letterbox space around the fixed-ratio scene */
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--wall-side-deep);
 }
 
-/* The scene is a FIXED-RATIO canvas (16:10). It scales to fit inside the
-   viewport, so the whole room is always visible in the neutral view and object
-   positions never depend on the browser window shape. aspect-ratio + max
-   width/height keep it letterboxed rather than stretched or clipped. */
+.room-viewport[data-theme="lofi"] {
+  --wall-top: #2c3944;
+  --wall-bottom: #212c36;
+  --wall-side-deep: #141c24;
+  --curtain: #6c8791;
+  --rug-main: #3e6066;
+  --rug-trim: rgba(240, 201, 135, 0.5);
+  --sky-top: #1c2a44;
+  --sky-mid: #3a5c78;
+  --sky-bottom: #8fb5bf;
+  --lamp-theme: #f0c27b;
+  --glow-theme: rgba(127, 174, 158, 0.24);
+}
+
+.room-viewport[data-theme="rock"] {
+  --wall-top: #3e2839;
+  --wall-bottom: #2b1b27;
+  --wall-side-deep: #190f17;
+  --curtain: #8f5c66;
+  --rug-main: #643642;
+  --rug-trim: rgba(242, 233, 221, 0.4);
+  --sky-top: #2a1d3d;
+  --sky-mid: #82445e;
+  --sky-bottom: #dc8a73;
+  --lamp-theme: #e59881;
+  --glow-theme: rgba(207, 138, 134, 0.24);
+}
+
+.room-viewport[data-theme="hiphop"] {
+  --wall-top: #453126;
+  --wall-bottom: #31221a;
+  --wall-side-deep: #1e140f;
+  --curtain: #a8744c;
+  --rug-main: #8f582f;
+  --rug-trim: rgba(246, 213, 139, 0.65);
+  --sky-top: #47271c;
+  --sky-mid: #b85f30;
+  --sky-bottom: #f2b75e;
+  --lamp-theme: #f2b75e;
+  --glow-theme: rgba(242, 183, 94, 0.26);
+}
+
+.room-viewport[data-theme="electronic"] {
+  --wall-top: #2a2146;
+  --wall-bottom: #1d1733;
+  --wall-side-deep: #110d20;
+  --curtain: #625699;
+  --rug-main: #3e3263;
+  --rug-trim: rgba(110, 197, 214, 0.55);
+  --sky-top: #181438;
+  --sky-mid: #613d8c;
+  --sky-bottom: #6ec5d6;
+  --lamp-theme: #8ad6e4;
+  --glow-theme: rgba(110, 197, 214, 0.26);
+}
+
+/* Fixed 16:10 canvas filling room-viewport with zero letterbox bars. */
 .room-scene {
   position: relative;
-  aspect-ratio: 16 / 10;
-  /* Fit inside the viewport: width is the smaller of full width, or the width
-     that a 16:10 box would have at the available height. Height follows from
-     aspect-ratio. This letterboxes the room instead of stretching or clipping. */
-  width: min(100%, (100vh - 5.5rem) * 1.6);
+  width: 100%;
+  height: 100%;
   transform-origin: 50% 50%;
-  transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
-.room-wall {
-  position: absolute;
-  inset: 0 0 22% 0;
-  background:
-    linear-gradient(180deg, #3a2c34 0%, #2f242b 100%);
-  /* faint wallpaper stripes — childhood bedroom */
-  background-image:
-    repeating-linear-gradient(90deg, rgba(232,165,82,0.05) 0 2px, transparent 2px 42px),
-    linear-gradient(180deg, #3a2c34 0%, #2f242b 100%);
-}
-.room-floor {
-  position: absolute;
-  inset: 78% 0 0 0;
-  background: linear-gradient(180deg, #33262b, #281e23);
-  /* wood planks */
-  background-image:
-    repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 90px),
-    linear-gradient(180deg, #3b2c2f, #2a2024);
-}
-.room-window {
-  position: absolute;
-  top: 8%;
-  right: 8%;
-  width: 190px;
-  height: 150px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #f0b072 0%, #cf8a86 55%, #7fae9e 100%);
-  box-shadow: 0 0 60px 12px rgba(232,165,82,0.25), var(--shadow);
-  border: 6px solid #241a1f;
-  opacity: 0.85;
-}
-.room-window::after {
-  content: "";
+.room-svg {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, transparent 48%, #241a1f 48% 52%, transparent 52%),
-    linear-gradient(180deg, transparent 48%, #241a1f 48% 52%, transparent 52%);
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
-/* Clickable objects */
+.svg-vinyl-label.is-playing {
+  animation: label-pulse 2.4s ease-in-out infinite;
+}
+@keyframes label-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* ---- Interactive object hotspots mapped directly onto RoomSceneSvg ---- */
 .room-object {
   position: absolute;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  transition: filter 200ms, transform 200ms;
+  border-radius: 12px;
 }
-.room-object:not(:disabled):hover { filter: brightness(1.12) drop-shadow(0 0 18px rgba(232,165,82,0.4)); }
+.room-object:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 4px;
+}
 .room-object:disabled { cursor: default; }
 
-.room-object--computer { right: 6%; top: 38%; width: 320px; }
-.room-object--turntable { left: 10%; top: 46%; width: 240px; }
-.room-object--shelf { left: 38%; top: 12%; width: 260px; }
+/* Turntable: x 146..468, y 494..592 -> 12.17%, 65.87%, 26.83%, 13.07% */
+.room-object--turntable { left: 12%; top: 64.5%; width: 27%; height: 15%; }
+/* Shelf: x 492..898, y 162..298 -> 41%, 21.6%, 33.83%, 18.13% */
+.room-object--shelf { left: 41%; top: 21%; width: 34%; height: 19%; }
+/* Computer (CRT): x 790..1084, y 296..576 -> 65.83%, 39.47%, 24.5%, 37.33% */
+.room-object--computer { left: 65.8%; top: 39.5%; width: 24.5%; height: 37.5%; }
 
-/* ---- object panels: render in place on the object, inside the zoomed scene.
-   They are sized small because the scene is scaled ~2.2x when open, so a
-   compact panel reads at a comfortable size once zoomed. ---- */
+.obj-turntable,
+.obj-shelf,
+.obj-computer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft feathered glow that wakes up on hover/focus so clickable furniture
+   reads like lamplight without adding boxy borders. */
+.hotspot-glow {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 999px;
+}
+.hotspot-glow--turntable {
+  background: radial-gradient(ellipse at 50% 54%, rgba(255, 214, 152, 0.22) 0%, var(--glow-live, var(--glow-theme)) 38%, transparent 72%);
+}
+.hotspot-glow--shelf {
+  inset: -14% -6%;
+  background: radial-gradient(ellipse at 44% 58%, rgba(255, 214, 152, 0.2) 0%, var(--glow-live, var(--glow-theme)) 40%, transparent 74%);
+}
+.hotspot-glow--computer {
+  inset: -10%;
+  background: radial-gradient(ellipse at 50% 48%, rgba(255, 214, 152, 0.18) 0%, var(--glow-live, var(--glow-theme)) 42%, transparent 74%);
+}
+.room-object:not(:disabled):hover .hotspot-glow,
+.room-object:not(:disabled):focus-visible .hotspot-glow {
+  opacity: 1;
+}
+
+.turntable-pulse {
+  position: absolute;
+  left: 14%;
+  top: 6%;
+  width: 66%;
+  height: 58%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, var(--glow-live, var(--glow-theme)) 0%, transparent 70%);
+  animation: record-breathe 3.4s ease-in-out infinite;
+}
+@keyframes record-breathe {
+  0%, 100% { opacity: 0.3; transform: scale(0.96); }
+  50% { opacity: 0.72; transform: scale(1.04); }
+}
+
+.turntable-notes {
+  position: absolute;
+  left: 34%;
+  top: -18%;
+  width: 34%;
+  height: 50%;
+  pointer-events: none;
+  color: var(--lamp-live, var(--lamp-theme));
+}
+.music-note {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 18px;
+  opacity: 0;
+  animation: note-float 3.8s ease-in-out infinite;
+}
+.music-note--1 { left: 10%; width: 16px; height: 20px; animation-delay: 0s; }
+.music-note--2 { left: 48%; width: 12px; height: 16px; animation-delay: 1.3s; }
+.music-note--3 { left: 76%; width: 13px; height: 17px; animation-delay: 2.5s; }
+@keyframes note-float {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(-6deg) scale(0.8); }
+  18% { opacity: 0.68; }
+  72% { opacity: 0.38; }
+  100% { opacity: 0; transform: translate(14px, -46px) rotate(10deg) scale(1.05); }
+}
+
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(28, 21, 26, 0.86);
+  border: 1px solid rgba(232, 165, 82, 0.35);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.room-object:not(:disabled):hover .hotspot-label,
+.room-object:not(:disabled):focus-visible .hotspot-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.obj-computer .hotspot-label { bottom: -10px; }
+.obj-shelf .hotspot-label { bottom: -12px; }
+
+/* ---- Object panels (rendered at crisp 1x in the overlay) ---- */
 .obj-panel {
   width: 360px;
   max-width: 100%;
-  background: var(--surface);
+  background: rgba(38, 29, 36, 0.94);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 18px;
+  border-radius: 14px;
+  padding: 18px 20px;
   box-shadow: var(--shadow);
   text-align: left;
   cursor: default;
   font-size: 1rem;
 }
 .obj-panel h2 { font-size: 1.4rem; margin-bottom: 10px; }
-/* Panels render at true 1x in the overlay (outside the scaled scene), so text
-   is never magnified and stays crisp. Sizes are the natural reading sizes; no
-   counter-scale math is needed. --wide and --sm only tune the width. */
 .obj-panel--wide { width: 420px; }
 .obj-panel--sm { width: 340px; }
 
-/* ---- turntable ---- */
-.vinyl {
-  width: 150px; height: 150px; border-radius: 50%;
-  background: repeating-radial-gradient(circle at center, #17100f 0 3px, #241a1f 3px 6px);
-  box-shadow: inset 0 0 0 10px #120c0f, var(--shadow);
-  position: relative; margin: 0 auto;
-}
-.vinyl-label {
-  position: absolute; inset: 54px; border-radius: 50%;
-  background: radial-gradient(circle, var(--rose), var(--lamp));
-}
-.np-title { font-family: var(--font-display); font-size: 1.15rem; }
-.np-artist { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 12px; }
+/* ---- Turntable panel ---- */
+.np-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.np-art { border-radius: 8px; box-shadow: var(--shadow-sm); flex: 0 0 auto; object-fit: cover; }
+.np-title { font-family: var(--font-display); font-size: 1.15rem; overflow-wrap: anywhere; }
+.np-artist { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 0; overflow-wrap: anywhere; }
 .np-controls { display: flex; gap: 8px; align-items: center; }
+.np-transfer { margin-top: 10px; width: 100%; font-size: 0.85rem; }
 .np-queue-soon { color: var(--ink-faint); font-size: 0.8rem; margin: 12px 0 0; }
 
-/* ---- shelf ---- */
-.shelf-spines { display: flex; gap: 5px; justify-content: center; height: 120px; align-items: flex-end; }
-.shelf-spines span {
-  width: 22px; border-radius: 3px 3px 0 0;
-  box-shadow: var(--shadow-sm);
-}
-.shelf-spines span:nth-child(1) { height: 108px; background: var(--rose); }
-.shelf-spines span:nth-child(2) { height: 96px; background: var(--teal); }
-.shelf-spines span:nth-child(3) { height: 116px; background: var(--lamp); }
-.shelf-spines span:nth-child(4) { height: 88px; background: #b98a6a; }
-.shelf-spines span:nth-child(5) { height: 104px; background: var(--rose); }
+/* ---- Shelf panel ---- */
 .shelf-search { display: flex; gap: 8px; margin-bottom: 12px; }
 .shelf-results { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; }
 .shelf-result {
@@ -300,48 +453,53 @@ a:hover { color: var(--lamp-deep); }
 .shelf-result:hover { background: var(--surface-2); }
 .shelf-result img { border-radius: 5px; box-shadow: var(--shadow-sm); }
 
-/* ---- computer / CRT ---- */
-.crt { width: 100%; }
+/* ---- Computer / CRT glass mapped inside the SVG monitor bezel ----
+   Inside .room-object--computer (x 789.6..1083.6 = 294w, y 296.25..577.5 = 281.25h),
+   SVG glass rect is x 814..1042 (228w), y 336..506 (170h), rx 14. */
 .crt-screen {
-  background: #14100f;
-  border: 10px solid #d9c3a8;
-  border-radius: 12px;
-  aspect-ratio: 4 / 3;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 0 40px rgba(0,0,0,0.7), var(--shadow);
+  position: absolute;
+  left: 8.299%;
+  top: 14.133%;
+  width: 77.551%;
+  height: 60.444%;
+  border-radius: 6.14% / 8.235%;
   overflow: hidden;
-  position: relative;
+  container-type: size;
+  background: #14100f;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+  transition: box-shadow 260ms ease;
 }
-/* scanlines */
+.room-object--computer:not(:disabled):hover .crt-screen,
+.room-object--computer:not(:disabled):focus-visible .crt-screen {
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.58),
+    0 0 12px var(--glow-live, var(--glow-theme));
+}
 .crt-screen::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 4px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px);
 }
-.crt-base { width: 40%; height: 22px; margin: 0 auto; background: #c7b096; border-radius: 0 0 8px 8px; }
-/* The in-room preview: always-on, decorative stats on the screen. It fills the
-   screen, has no chrome of its own (the CRT frame is the frame), and uses the
-   SAME container-relative sizing as the snapped panel (below) — same cqw font
-   factor, same cqw padding — so the layout is proportionally identical in both
-   states. It looks smaller only because its container (the room-size screen) is
-   smaller. Non-interactive; the crisp snapped panel handles input. */
-.crt-screen { container-type: size; }
 .crt-screen .crt-content--preview {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  max-width: none; max-height: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   overflow: hidden;
   pointer-events: none;
-  text-align: left; /* the preview sits in a <button>, which centers by default */
-  background: none; border: none; border-radius: 0; box-shadow: none;
-  /* identical to .is-snapped .crt-content, but pure cqw (no rem clamp) so it
-     keeps scaling down proportionally at the small preview size. */
-  padding: 5cqw 6cqw;
-  font-size: 3.2cqw;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 5.5cqw 6.5cqw;
+  font-size: 3.3cqw;
 }
-/* .crt-content font-size is the MASTER DIAL for the whole screen: every child
-   below is sized in `em` (relative to this), so changing this one value scales
-   all the stats proportionally. It renders at true 1x in the overlay, styled
-   as a terminal screen (dark background, teal text). */
+
 .crt-content {
   width: 460px;
   max-width: 100%;
@@ -350,22 +508,29 @@ a:hover { color: var(--lamp-deep); }
   padding: 22px 24px;
   color: var(--teal);
   font-size: 1rem;
-  /* dark screen + scanlines, matching the in-room CRT — sells "this is the
-     monitor screen" while the panel is really a 1x window in front of it. */
+  font-family: var(--font-body);
+  /* Lock line-height and font-family explicitly so the preview (inside a
+     <button>, which resets both) and the 1x overlay (inside a <div>) match. */
+  line-height: 1.4;
   background:
-    repeating-linear-gradient(180deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 4px),
     #14100f;
-  border: 12px solid #d9c3a8;
-  border-radius: 16px;
-  box-shadow: inset 0 0 40px rgba(0,0,0,0.7), 0 0 0 2px #b39b7f, var(--shadow);
+  border-radius: 12px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
 }
-/* Snapped mode: the wrapper is positioned onto the real (zoomed) CRT screen
-   rect. The panel fills that box exactly and drops its own bezel — the actual
-   CRT frame behind it is the bezel. Font-size scales with the box via
-   container units, so the stats fill the large screen and stay crisp (no
-   transform, so no blur). */
+/* Exact resting projection of SVG rect (814, 336, 228x170, rx=14) at
+   scale(3.1) translate(-27.3333%, -6.1333%) so it lands flush with zero JS lag.
+   Wait until ~400ms (bezel is <1px from rest) before crossfading in. */
 .room-overlay-panel.is-snapped {
+  position: absolute;
+  left: 20.55%;
+  top: 14.867%;
+  width: 58.9%;
+  height: 70.267%;
+  border-radius: 6.14% / 8.235%;
+  overflow: hidden;
   container-type: inline-size;
+  animation: overlay-in 80ms ease 400ms both;
 }
 .room-overlay-panel.is-snapped .crt-content {
   width: 100%;
@@ -373,23 +538,25 @@ a:hover { color: var(--lamp-deep); }
   max-width: none;
   max-height: none;
   border: none;
-  border-radius: 6px;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
-  font-size: clamp(0.7rem, 3.2cqw, 1.5rem);
-  padding: 5cqw 6cqw;
+  border-radius: 0;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72);
+  font-size: clamp(0.68rem, 3.3cqw, 1.45rem);
+  padding: 5.5cqw 6.5cqw;
+  scrollbar-width: none;
 }
-.crt-content h2 { color: var(--lamp); font-size: 1.7em; margin: 0 0 0.5em; }
-.crt-content h3 { font-size: 1.24em; color: var(--ink); margin: 0 0 0.4em; letter-spacing: 0.02em; }
-.crt-metric { margin: 0.3em 0 0.9em; color: var(--ink-soft); font-size: 1.1em; }
-.crt-num { font-family: var(--font-display); font-size: 2.8em; color: var(--lamp); }
+.room-overlay-panel.is-snapped .crt-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.crt-content h2 { color: var(--lamp-theme); font-size: 1.7em; margin: 0 0 0.5em; }
+.crt-content h3 { font-size: 1.24em; color: var(--ink); margin: 0.7em 0 0.4em; letter-spacing: 0.02em; }
+.crt-metric { margin: 0.3em 0 0.7em; color: var(--ink-soft); font-size: 1.1em; }
+.crt-num { font-family: var(--font-display); font-size: 2.8em; color: var(--lamp-theme); font-variant-numeric: tabular-nums; }
 
-/* Image-rich ranked stat rows: cover/photo + name + proportional bar + value.
-   The bar width is set inline as a % of the top item, so relative weight is
-   readable at a glance without a hard-to-read chart. */
-.stat-list { list-style: none; padding: 0; margin: 0 0 1em; font-size: 1.04em; }
+.stat-list { list-style: none; padding: 0; margin: 0 0 0.8em; font-size: 1.04em; }
 .stat-row {
   display: flex; align-items: center; gap: 0.7em;
-  padding: 0.35em 0; border-bottom: 1px solid rgba(127,174,158,0.18);
+  padding: 0.35em 0; border-bottom: 1px solid rgba(127, 174, 158, 0.18);
 }
 .stat-avatar {
   flex: 0 0 auto; width: 2.4em; height: 2.4em; border-radius: 4px;
@@ -401,13 +568,11 @@ a:hover { color: var(--lamp-deep); }
 .stat-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15em; }
 .stat-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stat-sub { font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stat-bar { height: 0.4em; background: rgba(127,174,158,0.15); border-radius: 999px; overflow: hidden; }
+.stat-bar { height: 0.4em; background: rgba(127, 174, 158, 0.15); border-radius: 999px; overflow: hidden; }
 .stat-bar-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--lamp), var(--rose)); border-radius: 999px; }
-.stat-value { flex: 0 0 auto; color: var(--ink-soft); font-size: 0.9em; white-space: nowrap; }
+.stat-value { flex: 0 0 auto; color: var(--ink-soft); font-size: 0.9em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* ---- room chrome ---- */
-/* 1x overlay: sits above the scaled scene, centers the active panel, and dims
-   the zoomed room behind it. Clicking the backdrop steps back to the room. */
+/* ---- Room overlay chrome ---- */
 .room-overlay {
   position: absolute;
   inset: 0;
@@ -417,41 +582,228 @@ a:hover { color: var(--lamp-deep); }
   padding: 24px;
   animation: overlay-in 220ms ease both;
 }
-/* Computer: centered and dimmed, so the panel reads as the CRT screen while the
-   zoomed monitor sits behind it. */
 .room-overlay--computer {
   align-items: center;
-  background: rgba(20, 15, 18, 0.45);
-  transition: background 200ms ease;
+  background: rgba(20, 15, 18, 0.34);
 }
-/* While waiting for the zoom to settle (before the panel is snapped), keep the
-   backdrop clear so the always-on in-room preview shows through — no flash. */
-.room-overlay--computer.room-overlay--waiting {
-  background: transparent;
+.room-overlay--poster {
+  align-items: flex-end;
+  padding-bottom: 20px;
 }
-/* Turntable and shelf: no dim, panel anchored low so the object (record, shelf)
-   stays visible above it. */
 .room-overlay--turntable,
 .room-overlay--shelf {
   align-items: flex-end;
-  padding-bottom: 32px;
+  padding-bottom: 28px;
 }
 .room-overlay-panel {
-  animation: panel-in 360ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: panel-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes overlay-in { from { opacity: 0; } }
-@keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(10px); } }
 
 .room-back {
   position: absolute; top: 14px; left: 14px; z-index: 6;
   font-family: var(--font-body); font-weight: 700; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--line);
+  background: rgba(38, 29, 36, 0.9); border: 1px solid var(--line);
   border-radius: 999px; padding: 0.4rem 0.9rem; cursor: pointer;
   box-shadow: var(--shadow-sm);
 }
+.room-back:hover { background: var(--surface-2); }
+
+.room-badge {
+  position: absolute; top: 14px; left: 14px; z-index: 4;
+  color: var(--ink-soft); font-size: 0.8rem;
+  background: rgba(28, 21, 26, 0.78);
+  padding: 4px 12px; border-radius: 999px;
+}
+
 .room-hint {
   position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-  color: var(--ink-soft); font-size: 0.85rem; margin: 0;
-  background: rgba(36,28,34,0.7); padding: 4px 12px; border-radius: 999px;
+  color: var(--ink-soft); font-size: 0.82rem; margin: 0;
+  background: rgba(28, 21, 26, 0.78); padding: 5px 14px; border-radius: 999px;
+  max-width: calc(100% - 28px);
+  text-align: center;
 }
 .muted { color: var(--ink-soft); }
+
+/* ---- Collectibles placed on real surfaces inside the 16:10 room ---- */
+.collectible {
+  position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease, opacity 220ms ease;
+}
+.collectible svg { display: block; width: 100%; height: 100%; }
+.collectible.is-locked {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.collectible.is-unlocked {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px var(--glow-live, var(--glow-theme)));
+}
+.collectible:not(:disabled):hover,
+.collectible:not(:disabled):focus-visible,
+.collectible.is-selected {
+  transform: scale(1.12) translateY(-2px);
+  opacity: 1;
+}
+.collectible:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.collectible:disabled { cursor: default; }
+
+.collectible--shelf-left { left: 42%; top: 30.8%; width: 4.5%; aspect-ratio: 44 / 28; }
+.collectible--shelf-right { left: 68.2%; top: 28.6%; width: 4.5%; aspect-ratio: 40 / 36; }
+.collectible--desk { left: 54.5%; top: 65%; width: 4.8%; aspect-ratio: 1; }
+.collectible--floor { left: 41.2%; top: 60.5%; width: 5.4%; aspect-ratio: 46 / 58; }
+.collectible--wall { left: 34.4%; top: 20.5%; width: 5.4%; aspect-ratio: 1; }
+.collectible--window { left: 22.8%; top: 38.9%; width: 4.6%; aspect-ratio: 1; }
+
+.collectible-card {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  min-width: 230px;
+  background: rgba(38, 29, 36, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  font-size: 0.88rem;
+}
+.collectible-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-display);
+  color: var(--lamp-theme);
+}
+.collectible-card-close {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  min-width: 28px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.collectible-card-close:hover { background: var(--surface-2); color: var(--ink); }
+.collectible-card-rule,
+.collectible-card-progress {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+
+/* ---- Personal music wall (top artist poster + playable album sleeves) ---- */
+.wall-sleeve {
+  position: absolute;
+  top: 16.9%;
+  width: 6.4%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(242, 233, 221, 0.25);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 14px rgba(14, 8, 8, 0.42);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+.wall-sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wall-sleeve--1 { left: 78.2%; transform: rotate(-2deg); }
+.wall-sleeve--2 { left: 86.2%; transform: rotate(2.5deg); }
+.wall-sleeve:not(:disabled):hover,
+.wall-sleeve:not(:disabled):focus-visible {
+  transform: translateY(-4px) scale(1.06) rotate(0deg);
+  box-shadow: 0 10px 20px rgba(14, 8, 8, 0.5), 0 0 12px var(--glow-live, var(--glow-theme));
+}
+.wall-sleeve:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 3px;
+}
+.wall-sleeve:disabled { cursor: default; }
+
+.wall-poster-frame {
+  position: absolute;
+  width: 9.2%;
+  aspect-ratio: 3 / 4;
+  left: 55.2%;
+  top: 39.2%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transform: rotate(-1.2deg);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+.wall-poster-print {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #1c1618;
+  box-shadow: 0 8px 18px rgba(14, 8, 8, 0.44);
+}
+.wall-poster-print img {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: cover;
+  display: block;
+}
+.wall-poster-meta {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 6px 6px;
+  background: #1c1618;
+  text-align: center;
+}
+.wall-poster-caption {
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 0.62vw, 0.6rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-poster-tape {
+  position: absolute;
+  top: -5px;
+  width: 26%;
+  height: 9px;
+  background: rgba(235, 212, 174, 0.72);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+  pointer-events: none;
+}
+.wall-poster-tape--l { left: 8%; transform: rotate(-16deg); }
+.wall-poster-tape--r { right: 8%; transform: rotate(14deg); }
+.wall-poster-frame:not(:disabled):hover,
+.wall-poster-frame:not(:disabled):focus-visible {
+  transform: translateY(-3px) scale(1.04) rotate(0deg);
+  filter: drop-shadow(0 0 10px var(--glow-live, var(--glow-theme)));
+}
+.wall-poster-frame:focus-visible {
+  outline: 2px solid var(--lamp-live, var(--lamp-theme));
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.wall-poster-frame:disabled { cursor: default; }

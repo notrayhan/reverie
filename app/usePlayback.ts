@@ -42,7 +42,12 @@ export function usePlayback(accessToken?: string) {
 
   const currentRef = useRef<TrackState | null>(null);
   const playerRef = useRef<SpotifyPlayer | null>(null);
-  const initedRef = useRef(false);
+  const accessTokenRef = useRef<string | undefined>(accessToken);
+
+  // Keep the latest refreshed Spotify token available to long-lived callbacks.
+  useEffect(() => {
+    accessTokenRef.current = accessToken;
+  }, [accessToken]);
 
   const flushPlay = useCallback(async (trackId: string, msPlayed: number) => {
     if (msPlayed < 1000) return;
@@ -57,19 +62,18 @@ export function usePlayback(accessToken?: string) {
     }
   }, []);
 
+  const hasToken = Boolean(accessToken);
+
   useEffect(() => {
-    if (!accessToken || initedRef.current) return;
-    initedRef.current = true;
+    if (!hasToken) return;
 
-    const script = document.createElement("script");
-    script.src = "https://sdk.scdn.co/spotify-player.js";
-    script.async = true;
-    document.body.appendChild(script);
-
-    window.onSpotifyWebPlaybackSDKReady = () => {
+    function initPlayer() {
+      if (playerRef.current) return;
       const player = new window.Spotify.Player({
         name: "Reverie",
-        getOAuthToken: (cb) => cb(accessToken),
+        getOAuthToken: (cb) => {
+          cb(accessTokenRef.current ?? "");
+        },
         volume: 0.6,
       });
 
@@ -95,7 +99,13 @@ export function usePlayback(accessToken?: string) {
         const track = state.track_window.current_track;
         setPaused(state.paused);
         const prev = currentRef.current;
-        if (prev && prev.id === track.id) return;
+        const looped =
+          prev &&
+          prev.id === track.id &&
+          prev.durationMs > 30000 &&
+          prev.lastPos >= prev.durationMs - 5000 &&
+          state.position < 5000;
+        if (prev && prev.id === track.id && !looped) return;
 
         if (prev) flushPlay(prev.id, prev.msPlayed);
 
@@ -113,20 +123,51 @@ export function usePlayback(accessToken?: string) {
 
       playerRef.current = player;
       player.connect();
-    };
+    }
 
-    setInterval(async () => {
+    // Reuse the SDK global if it already loaded (remount / React Strict Mode).
+    if (window.Spotify?.Player) {
+      initPlayer();
+    } else {
+      window.onSpotifyWebPlaybackSDKReady = initPlayer;
+      if (!document.querySelector('script[src="https://sdk.scdn.co/spotify-player.js"]')) {
+        const script = document.createElement("script");
+        script.src = "https://sdk.scdn.co/spotify-player.js";
+        script.async = true;
+        document.body.appendChild(script);
+      }
+    }
+
+    return () => {
+      playerRef.current?.disconnect();
+      playerRef.current = null;
+      setDeviceId(null);
+      window.onSpotifyWebPlaybackSDKReady = () => {};
+    };
+  }, [hasToken, flushPlay]);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(async () => {
       const player = playerRef.current;
       const cur = currentRef.current;
       if (!player || !cur) return;
       const state = (await player.getCurrentState()) as
         | { paused: boolean; position: number }
         | null;
+      // Ignore stale samples if player_state_changed swapped the track in flight.
+      if (currentRef.current !== cur) return;
       if (!state || state.paused) {
         cur.lastPos = state?.position ?? cur.lastPos;
         return;
       }
       const delta = state.position - cur.lastPos;
+      // Flush and reset only when a track wraps after reaching its end.
+      if (cur.durationMs > 30000 && cur.lastPos >= cur.durationMs - 5000 && state.position < 5000) {
+        flushPlay(cur.id, cur.msPlayed);
+        cur.msPlayed = 0;
+        cur.lastPos = state.position;
+        return;
+      }
       cur.lastPos = state.position;
       if (delta <= 0) return;
       cur.msPlayed += Math.min(delta, MAX_TICK_MS);
@@ -144,8 +185,11 @@ export function usePlayback(accessToken?: string) {
       }
     };
     window.addEventListener("beforeunload", onUnload);
-    return () => window.removeEventListener("beforeunload", onUnload);
-  }, [accessToken, flushPlay]);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+  }, [flushPlay]);
 
   const togglePlay = useCallback(async () => {
     await playerRef.current?.togglePlay();
@@ -154,25 +198,37 @@ export function usePlayback(accessToken?: string) {
   const nextTrack = useCallback(() => playerRef.current?.nextTrack(), []);
   const prevTrack = useCallback(() => playerRef.current?.previousTrack(), []);
 
-  const transferHere = useCallback(async () => {
-    if (!deviceId) return;
-    await fetch("https://api.spotify.com/v1/me/player", {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ device_ids: [deviceId], play: false }),
-    });
-  }, [accessToken, deviceId]);
+  const transferHere = useCallback(async (): Promise<boolean> => {
+    const token = accessTokenRef.current;
+    if (!deviceId || !token) return false;
+    try {
+      const res = await fetch("https://api.spotify.com/v1/me/player", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ device_ids: [deviceId], play: false }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }, [deviceId]);
 
   const playUri = useCallback(
-    async (uri: string) => {
-      if (!deviceId) return;
-      await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ uris: [uri] }),
-      });
+    async (uri: string): Promise<boolean> => {
+      const token = accessTokenRef.current;
+      if (!deviceId || !token) return false;
+      try {
+        const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ uris: [uri] }),
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
     },
-    [accessToken, deviceId],
+    [deviceId],
   );
 
   const search = useCallback(async (q: string): Promise<SearchResult[]> => {

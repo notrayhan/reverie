@@ -1,27 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Collectible, GenreCount, RoomThemeId } from "@/lib/room";
 
-type Stats = {
+export type Stats = {
   minutes: number;
   topArtists: { artist: string; minutes: number; plays: number; imageUrl: string | null }[];
-  topTracks: { title: string; artist: string; plays: number; albumArtUrl: string | null }[];
+  topTracks: { id: string; title: string; artist: string; plays: number; albumArtUrl: string | null }[];
   byHour: { hour: number; plays: number }[];
+  topGenres: GenreCount[];
+  roomTheme: RoomThemeId;
+  collectibles: Collectible[];
 };
 
 // Stats live in Room and flow to both the in-room preview and the snapped
 // panel, so there is one fetch and one source of truth. `refresh` lets Room
-// refetch when the computer is opened.
+// refetch when the computer is opened without clearing visible stats.
 export function useStats() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const reqIdRef = useRef(0);
 
   const refresh = useCallback(() => {
-    setLoading(true);
+    const id = ++reqIdRef.current;
     fetch("/api/stats")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setStats(d))
-      .finally(() => setLoading(false));
+      .then((d) => {
+        if (d && reqIdRef.current === id) setStats(d);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (reqIdRef.current === id) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -41,11 +51,11 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
   return (
     <>
       <h2>your listening</h2>
-      {loading && <p className="muted">booting…</p>}
-      {!loading && stats && stats.minutes === 0 && (
+      {loading && !stats && <p className="muted">booting…</p>}
+      {stats && stats.minutes === 0 && (
         <p className="muted">no plays over 30s yet. put a record on.</p>
       )}
-      {!loading && stats && stats.minutes > 0 && (
+      {stats && stats.minutes > 0 && (
         <>
           <div className="crt-metric">
             <span className="crt-num">{stats.minutes}</span> minutes listened
@@ -58,7 +68,7 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
                 <span className="stat-avatar stat-avatar--round">
                   {a.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.imageUrl} alt="" />
+                    <img src={a.imageUrl} alt="" crossOrigin="anonymous" />
                   )}
                 </span>
                 <span className="stat-body">
@@ -78,11 +88,11 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
           <h3>top tracks</h3>
           <ul className="stat-list">
             {stats.topTracks.map((t) => (
-              <li key={`${t.title}-${t.artist}`} className="stat-row">
+              <li key={t.id} className="stat-row">
                 <span className="stat-avatar">
                   {t.albumArtUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={t.albumArtUrl} alt="" />
+                    <img src={t.albumArtUrl} alt="" crossOrigin="anonymous" />
                   )}
                 </span>
                 <span className="stat-body">
@@ -108,10 +118,8 @@ export function StatsScreen({ stats, loading }: { stats: Stats | null; loading: 
   );
 }
 
-// In-room art: the CRT monitor shell, always visible. The screen always shows
-// the stats as a small, non-interactive preview. `screenRef` points at the
-// real screen element so Room can measure where the zoomed screen lands and
-// snap the crisp 1x panel onto it.
+// In-room hotspot mapped onto the SVG CRT monitor glass (x: 814..1042, y: 336..506
+// inside the 1200x750 scene). Exposes `screenRef` for exact 1x panel snapping.
 export default function Computer({
   active,
   screenRef,
@@ -125,21 +133,17 @@ export default function Computer({
 }) {
   return (
     <div className={`obj-computer ${active ? "is-active" : ""}`}>
-      <div className="crt">
-        <div className="crt-screen" ref={screenRef}>
-          {/* preview: always on, decorative, never captures clicks */}
-          <div className="crt-content crt-content--preview" aria-hidden>
-            <StatsScreen stats={stats} loading={loading} />
-          </div>
+      <span className="hotspot-glow hotspot-glow--computer" aria-hidden />
+      <div className="crt-screen" ref={screenRef}>
+        <div className="crt-content crt-content--preview" aria-hidden>
+          <StatsScreen stats={stats} loading={loading} />
         </div>
-        <div className="crt-base" aria-hidden />
       </div>
+      <span className="hotspot-label" aria-hidden>stats</span>
     </div>
   );
 }
 
-// Panel: the crisp, interactable stats. Renders in the 1x overlay, snapped onto
-// the CRT screen rect by Room.
 export function ComputerPanel({ stats, loading }: { stats: Stats | null; loading: boolean }) {
   return (
     <div className="crt-content">
