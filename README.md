@@ -6,7 +6,7 @@ reverie turns your Spotify listening into a cozy bedroom web app. The room is th
 - The shelf lets you search for songs on Spotify and start playback.
 - The computer shows your listening stats and top artists and tracks.
 
-Reverie logs each listen with the time you actually heard, building a local listening history in SQLite. It does not stream audio itself. Audio plays through Spotify's official Web Playback SDK in your browser.
+reverie logs each listen with the time you actually heard, building a local listening history in SQLite. It does not stream audio itself. Audio plays through Spotify's official Web Playback SDK in your browser.
 
 ## Requirements
 
