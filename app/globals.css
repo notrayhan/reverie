@@ -807,3 +807,102 @@ a:hover { color: var(--lamp-deep); }
   border-radius: 4px;
 }
 .wall-poster-frame:disabled { cursor: default; }
+
+/* ---- 3D room canvas & accessible helpers ---- */
+.room-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.room-3d-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Exact resting projection of the 3D CRT glass (0.84 x 0.56 at
+   [1.14, 1.60, -0.805]) from camera [1.14, 1.60, 0.42] at fov 35deg in 16:10. */
+.room-overlay-panel.is-3d-panel {
+  position: absolute;
+  left: 16.02%;
+  top: 13.75%;
+  width: 67.96%;
+  height: 72.49%;
+  border-radius: 6px;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+  container-type: inline-size;
+  animation: overlay-in 180ms ease both;
+}
+.room-overlay-panel.is-3d-panel .crt-content {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.72);
+  font-size: clamp(0.75rem, 2.55cqw, 1.25rem);
+  padding: 4.5cqw 5.5cqw;
+  scrollbar-width: none;
+}
+.room-overlay-panel.is-3d-panel .crt-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.room-viewport.is-3d .room-overlay--computer {
+  background: transparent;
+}
+.room-hover-pill {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(28, 21, 26, 0.88);
+  border: 1px solid rgba(232, 165, 82, 0.35);
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sr-only button:focus-visible {
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px 14px;
+  clip: auto;
+  overflow: visible;
+  z-index: 20;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(28, 21, 26, 0.94);
+  border: 1px solid var(--lamp-theme);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}

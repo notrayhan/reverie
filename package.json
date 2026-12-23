@@ -13,19 +13,23 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "better-sqlite3": "^11.8.1",
     "drizzle-orm": "^0.38.4",
     "next": "^15.5.25",
     "next-auth": "^4.24.15",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "recharts": "^2.15.0"
+    "recharts": "^2.15.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "22.10.7",
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
+    "@types/three": "^0.188.0",
     "drizzle-kit": "^0.30.2",
     "typescript": "5.7.3"
   },
